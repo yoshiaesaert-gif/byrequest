@@ -6,3 +6,4 @@ Supabase token sbp_ ingetrokken: geen DB inzage meer.
 Didit: saldo $10, workflow Free KYC aanvaardt USA paspoort/DL/ID, geen geoblock. Laatste echte sessie 9/11. Testsessie 3a204ab3 aangemaakt (healthcheck), start OK.
 Didit toont bedrijfsnaam "Bigger and bolder" in biometrie toestemming (US).
 Probleem: signup land keuze alleen BE NL LU DE FR (src/config/compliance.ts BUYER_COUNTRIES). Payout landen zonder US.
+09/12: USA toegevoegd als land bij aanmelden (BUYER_COUNTRIES), btw US 0%, vertaling NL/FR. Uitbetaling US nog niet.

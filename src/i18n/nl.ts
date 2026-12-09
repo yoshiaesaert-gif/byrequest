@@ -81,6 +81,7 @@ const nl: Record<string, string> = {
   "Continue with email": "Verder met e-mail",
   "Belgium": "België",
   "Netherlands": "Nederland",
+  "United States": "Verenigde Staten",
   "Luxembourg": "Luxemburg",
   "Germany": "Duitsland",
   "France": "Frankrijk",

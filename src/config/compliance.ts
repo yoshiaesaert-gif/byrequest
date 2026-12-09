@@ -78,9 +78,9 @@ export const STEP_UP_MINUTES = 10;
 /* VAT on what the buyer pays, by the buyer's country, in basis points. Standard rates for
    electronically supplied services. OPEN DECISION: confirm the deemed supplier treatment, OSS
    registration and these rates with the accountant before going live. */
-export const VAT_RATES: Record<string, number> = { BE: 2100, NL: 2100, LU: 1700, DE: 1900, FR: 2000, ES: 2100, IT: 2200, IE: 2300 };
+export const VAT_RATES: Record<string, number> = { BE: 2100, NL: 2100, LU: 1700, DE: 1900, FR: 2000, ES: 2100, IT: 2200, IE: 2300, US: 0 };
 export const vatRate = (country: string) => VAT_RATES[country] ?? 2100;
-export const BUYER_COUNTRIES = [["BE", "Belgium"], ["NL", "Netherlands"], ["LU", "Luxembourg"], ["DE", "Germany"], ["FR", "France"]] as const;
+export const BUYER_COUNTRIES = [["BE", "Belgium"], ["NL", "Netherlands"], ["LU", "Luxembourg"], ["DE", "Germany"], ["FR", "France"], ["US", "United States"]] as const;
 
 /* Categories open at launch. Worn items are physical goods: shipping exposes home addresses, which
    breaks the anonymity ByRequest promises, and adds hygiene and shipping rules. Off until solved. */
