@@ -1,0 +1,8 @@
+# ByRequest logboek (nieuw, oude ging verloren bij containerwissel)
+
+## 09/12 statuscheck
+Site 200, cron elke minuut OK, geen fouten in logs sinds 7/12, geen server_failed sinds 13/11.
+Supabase token sbp_ ingetrokken: geen DB inzage meer.
+Didit: saldo $10, workflow Free KYC aanvaardt USA paspoort/DL/ID, geen geoblock. Laatste echte sessie 9/11. Testsessie 3a204ab3 aangemaakt (healthcheck), start OK.
+Didit toont bedrijfsnaam "Bigger and bolder" in biometrie toestemming (US).
+Probleem: signup land keuze alleen BE NL LU DE FR (src/config/compliance.ts BUYER_COUNTRIES). Payout landen zonder US.
