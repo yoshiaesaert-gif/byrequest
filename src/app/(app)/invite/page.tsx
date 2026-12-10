@@ -5,11 +5,12 @@ import { getT } from "@/i18n/server";
 import { requireUser } from "@/server/auth";
 import { overview } from "@/server/referrals";
 import { I } from "@/components/ui";
-import { euros } from "@/domain/rules";
+
 import { ShareBox, Withdraw } from "./share";
 import Live from "./live";
 import { shareProgress } from "@/server/sharebonus";
 import type React from "react";
+import { money } from "@/lib/money";
 
 /* Invite friends, as simple as a banking app: one random code and link, a bonus balance and a
    statement. Discreet by design: nothing here says who joined, when, or what anyone earned. The
@@ -43,9 +44,9 @@ export default async function Invite() {
       <Live />
       <div className="inv-sb-top">
         <span className="inv-sb-k">{sb.unlocked ? t("🔓 Unlocked") : t("💸 Share bonus")} · {t("Level {n}", { n: sb.level })}</span>
-        <h2><b>{euros((sb.max - sb.free) * sb.cents)}</b> <span>{t("to earn by bringing in verified members")}</span></h2>
-        <p>{sb.unlocked ? t("You reached {free} verified members. Every new verified member now earns you {amount}, up to number {max}. Still {slots} paid places.", { free: sb.free, amount: euros(sb.cents), max: sb.max, slots: sb.slots })
-          : t("Bring in {free} verified members through your link. From number {start} on, every verified member earns you {amount}, up to number {max}.", { free: sb.free, start: sb.free + 1, amount: euros(sb.cents), max: sb.max })}</p>
+        <h2><b>{money((sb.max - sb.free) * sb.cents)}</b> <span>{t("to earn by bringing in verified members")}</span></h2>
+        <p>{sb.unlocked ? t("You reached {free} verified members. Every new verified member now earns you {amount}, up to number {max}. Still {slots} paid places.", { free: sb.free, amount: money(sb.cents), max: sb.max, slots: sb.slots })
+          : t("Bring in {free} verified members through your link. From number {start} on, every verified member earns you {amount}, up to number {max}.", { free: sb.free, start: sb.free + 1, amount: money(sb.cents), max: sb.max })}</p>
         {sb.pending ? <p className="inv-sb-wait">{t("{n} people joined through you but did not do their ID check yet. Ask them: it takes two minutes and then they count.", { n: sb.pending })}</p> : null}
       </div>
       <div className="inv-sb-bar" role="progressbar" aria-valuemin={0} aria-valuemax={sb.unlocked ? sb.max : sb.free} aria-valuenow={sb.verified}>
@@ -59,7 +60,7 @@ export default async function Invite() {
         <div><dt>{t("Verified")}</dt><dd className="num">{sb.verified}</dd></div>
         <div><dt>{t("Waiting for ID check")}</dt><dd className="num">{sb.pending}</dd></div>
         <div><dt>{t("Being confirmed")}</dt><dd className="num">{sb.ready}</dd></div>
-        <div><dt>{t("Earned")}</dt><dd className="num">{euros(sb.paidCents)}</dd></div>
+        <div><dt>{t("Earned")}</dt><dd className="num">{money(sb.paidCents)}</dd></div>
       </dl>
       <a className="inv-sb-cta" href={`https://wa.me/?text=${encodeURIComponent(t("Join me on ByRequest. Use my code {code} when you sign up.", { code: o.code ?? "" }) + " " + url + "?c=wa")}`} target="_blank" rel="noopener noreferrer">{t("Share now on WhatsApp")} →</a>
       <p className="inv-sb-fine">{t("Only verified members count: one ID is one person, so second accounts never count. 100% anonymous: nobody sees who invited them. The bonus is paid after our team checked it.")}</p>
@@ -87,7 +88,7 @@ export default async function Invite() {
     <div className="inv-grid">
       <section className="card inv-bonus">
         <span className="eyebrow">{t("Bonus balance")}</span>
-        <b className="inv-big num">{euros(o.balance)}</b>
+        <b className="inv-big num">{money(o.balance)}</b>
         <span className="t-sm muted">{t("Next update {date}", { date: day(o.nextCredit, { weekday: "long", day: "numeric", month: "long" }) })}</span>
         <div className="inv-use">
           <Withdraw balance={o.balance} min={o.minWithdraw} ready={o.payoutsReady} />
@@ -109,8 +110,8 @@ export default async function Invite() {
       <li>{t("The bonus is {pct}% of what your friend nets after fees, on deals paid out within {days} days of their first paid deal. ByRequest pays it on top; your friend earns exactly the same.", { pct, days })}</li>
       {o.cfg.welcomePct ? <li>{t("An invited creator gets {pct}% extra on their first paid deal, paid by ByRequest, on their bonus balance.", { pct: o.cfg.welcomePct })}</li> : null}
       <li>{t("Deals between you and your friend do not count.")}</li>
-      <li>{t("Every Monday the bonuses of the week before land on your balance as one amount. Transfer it to your own verified account from {min}, or use it to pay for a request.", { min: euros(o.minWithdraw) })}</li>
-      {o.cfg.buyerGift ? <li>{t("A free service fee covers up to {cap} on one request. If that request is refunded, you get it back.", { cap: euros(o.cfg.feeGiftCapCents) })}</li> : null}
+      <li>{t("Every Monday the bonuses of the week before land on your balance as one amount. Transfer it to your own verified account from {min}, or use it to pay for a request.", { min: money(o.minWithdraw) })}</li>
+      {o.cfg.buyerGift ? <li>{t("A free service fee covers up to {cap} on one request. If that request is refunded, you get it back.", { cap: money(o.cfg.feeGiftCapCents) })}</li> : null}
       <li>{t("Your friend is never told who invited them, and you are never told what they do.")}</li>
       <li>{t("The percentage can change; a change counts for bonuses from that day on.")}</li>
       <li>{t("Abuse, such as fake accounts, ends the bonus and can close the account. Every step is logged.")}</li>

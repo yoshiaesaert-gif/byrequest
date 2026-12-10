@@ -5,8 +5,9 @@ import { rate, rateBuyer, tip as sendTip } from "../../actions";
 import { toast } from "@/components/chrome";
 import { useT } from "@/i18n/client";
 import { tipSplit, TIP_CHOICES, TIP_MIN_CENTS, TIP_MAX_CENTS } from "@/domain/referral";
+import { money, sym, fromLocal, localizeText } from "@/lib/money";
 
-const eur = (c: number) => "€" + (c / 100).toFixed(c % 100 ? 2 : 0).replace(".", ",");
+const eur = (c: number) => (sym() === "$" ? money(c) : "€" + (c / 100).toFixed(c % 100 ? 2 : 0).replace(".", ","));
 
 function Stars({ value, onChange, size = "lg", label }: { value: number; onChange: (n: number) => void; size?: "lg" | "sm"; label: string }) {
   return <div className={"stars-in " + size} role="radiogroup" aria-label={label}>{[1, 2, 3, 4, 5].map((n) => (
@@ -24,8 +25,8 @@ function TipPicker({ value, onChange, vatBp, name }: { value: number; onChange: 
   const share = value ? tipSplit(value, vatBp).creatorCents : 0;
   return (<div className="tipx">
     <div className="tip-chips">{[0, ...TIP_CHOICES].map((c) => <button key={c} type="button" className={"chip" + (value === c && !custom ? " is-on" : "")} onClick={() => { setCustom(""); onChange(c); }}>{c ? eur(c) : t("No tip")}</button>)}
-      <label className={"chip tip-own" + (custom ? " is-on" : "")}>€<input inputMode="numeric" placeholder={t("Other")} value={custom} onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 3); setCustom(v); onChange(v ? Number(v) * 100 : 0); }} aria-label={t("Other amount")} /></label></div>
-    {value ? <p className="t-sm tip-note">{value < TIP_MIN_CENTS || value > TIP_MAX_CENTS ? t("Pick a tip between €2 and €200.") : t("You pay {amount}. {name} gets {share}, paid out with the deal.", { amount: eur(value), name, share: eur(share) })}</p> : null}
+      <label className={"chip tip-own" + (custom ? " is-on" : "")}>{sym()}<input inputMode="numeric" placeholder={t("Other")} value={custom} onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 3); setCustom(v); onChange(v ? fromLocal(Number(v)) * 100 : 0); }} aria-label={t("Other amount")} /></label></div>
+    {value ? <p className="t-sm tip-note">{value < TIP_MIN_CENTS || value > TIP_MAX_CENTS ? localizeText(t("Pick a tip between €2 and €200.")) : t("You pay {amount}. {name} gets {share}, paid out with the deal.", { amount: eur(value), name, share: eur(share) })}</p> : null}
   </div>);
 }
 

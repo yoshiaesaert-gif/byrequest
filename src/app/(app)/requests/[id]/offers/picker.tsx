@@ -6,9 +6,10 @@ import { acceptOffer } from "../../../actions";
 import { toast } from "@/components/chrome";
 import { VAULT_LABEL, VAULT_ORDER, type VaultPeriod } from "@/domain/rules";
 import { useT } from "@/i18n/client";
+import { money as fmt } from "@/lib/money";
 
 type O = { id: string; status: string; showsFace: boolean; vault: VaultPeriod; etaHours: number; note: string; handle: string; look: string | null; rating: number | null; deals: number; visibility: string };
-const eur2 = (c: number) => "€" + (c / 100).toFixed(2);
+const eur2 = (c: number) => fmt(c, true);
 const Ico = ({ n, c }: { n: string; c?: string }) => <svg className={"ico " + (c ?? "")} aria-hidden="true"><use href={`#i-${n}`} /></svg>;
 const eta = (h: number, t: ReturnType<typeof useT>) => (h < 72 ? t("Within {n} hours", { n: h }) : t("Within {n} days", { n: Math.round(h / 24) }));
 
@@ -45,7 +46,7 @@ export default function Picker({ requestId, open, dealId, money, offers, ageOk, 
                 {x.note ? <p className="msg">{x.note}</p> : null}
                 <div className="tags"><span className="badge brand">{x.showsFace ? t("Face shown") : t("No face")}</span><span className="badge"><Ico n="vault" c="sm" />{t("Vault")} {t(VAULT_LABEL[x.vault])}</span><span className="badge"><Ico n="clock" c="sm" />{eta(x.etaHours, t)}</span>{x.status === "accepted" ? <span className="badge ok">{t("Accepted")}</span> : null}</div>
               </div>
-              <div className="price"><span className="radio" /><b className="num">{"€" + Math.round(money.deal / 100)}</b></div>
+              <div className="price"><span className="radio" /><b className="num">{fmt(money.deal)}</b></div>
             </div>);
         })}</div>
       </div>

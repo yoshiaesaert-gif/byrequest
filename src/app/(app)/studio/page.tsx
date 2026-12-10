@@ -8,9 +8,10 @@ import { access } from "@/server/onboarding";
 import { listFor } from "@/server/participants";
 import { profileMissing } from "@/domain/looks-detail";
 import { Empty } from "@/components/ui";
-import { euros } from "@/domain/rules";
+
 import { AlbumAnswer, AddParticipant, AlbumManager } from "./parts";
 import { myPhotos, ALBUM_MAX } from "@/server/albums";
+import { money } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ export default async function Studio() {
   const now = Date.now();
   const left = (iso: Date) => { const h = Math.round((iso.getTime() - now) / 3600_000); return h < 0 ? t("overdue") : h < 48 ? t("{n} h left", { n: h }) : t("{n} days left", { n: Math.round(h / 24) }); };
   const next = making[0];
-  const nextMove = next ? { href: `/deals/${next.id}`, title: t("Deliver “{title}”", { title: next.title }), sub: `${left(next.dueAt)} · ${euros(next.cents)}`, cta: t("Open deal") }
+  const nextMove = next ? { href: `/deals/${next.id}`, title: t("Deliver “{title}”", { title: next.title }), sub: `${left(next.dueAt)} · ${money(next.cents)}`, cta: t("Open deal") }
     : albums.length ? { href: "#previews", title: t("{n} buyers want a preview", { n: albums.length }), sub: t("Answer while they are still choosing"), cta: t("Answer") }
     : missing.length ? { href: "/settings#creator", title: t("Finish your profile"), sub: t("{n} details to add before you can apply", { n: missing.length }), cta: t("Complete") }
     : { href: "/for-you", title: t("Find your next request"), sub: t("Fresh requests with real budgets are on the board"), cta: t("Browse requests") };
@@ -46,12 +47,12 @@ export default async function Studio() {
 
     <section className="sp-hero">
       <div className="sp-next"><span>{t("Your next move")}</span><b>{nextMove.title}</b><small>{nextMove.sub}</small><Link href={nextMove.href} className="btn sp-cta">{nextMove.cta}</Link></div>
-      <Link href="/earnings" className="sp-earn"><span>{t("Earnings")}</span><b className="num">{euros(earn.monthCents)}</b><small>{t("paid out this month")}</small><em>{t("{amount} on its way", { amount: euros(earn.pendingCents) })} →</em></Link>
+      <Link href="/earnings" className="sp-earn"><span>{t("Earnings")}</span><b className="num">{money(earn.monthCents)}</b><small>{t("paid out this month")}</small><em>{t("{amount} on its way", { amount: money(earn.pendingCents) })} →</em></Link>
     </section>
 
     <div className="sp-tiles">{tiles.map(([h, l, n, s, hot]) => <Link key={l} href={h} className={"sp-tile" + (hot ? " hot" : "")}><span>{l}</span><b className="num">{n}</b><small>{s}</small></Link>)}</div>
 
-    {!a.caps.receivePayouts ? <Link href="/onboarding" className="sp-warn">{earn.heldCents ? t("{amount} waiting for payout setup", { amount: euros(earn.heldCents) }) : t("Set up payouts to receive your earnings.")}<span>→</span></Link> : null}
+    {!a.caps.receivePayouts ? <Link href="/onboarding" className="sp-warn">{earn.heldCents ? t("{amount} waiting for payout setup", { amount: money(earn.heldCents) }) : t("Set up payouts to receive your earnings.")}<span>→</span></Link> : null}
 
     <section className="ea-card" id="making"><div className="ea-ch"><div><h2>{t("What you are making")}</h2><p>{t("Your deals in order of deadline. Deliver in the deal room.")}</p></div></div>
       {todo.length ? <div className="sp-list">{todo.map((d) => {
@@ -59,7 +60,7 @@ export default async function Studio() {
         return (<Link key={d.id} href={`/deals/${d.id}`} className="sp-row">
           <span className="sp-rt"><b>{d.title}</b><small>{d.status === "held" ? left(d.dueAt) : d.status === "reviewing" ? t("delivered, in review") : t("delivered, paying out soon")}</small></span>
           {d.status === "held" ? <span className={"sp-bar" + (used > 0.8 ? " late" : "")}><i style={{ width: `${Math.round(used * 100)}%` }} /></span> : <span className="ea-st st-delivered">{t("Delivered")}</span>}
-          <b className="num">{euros(d.cents)}</b>
+          <b className="num">{money(d.cents)}</b>
         </Link>);
       })}</div> : <Empty icon="spark" title={t("Nothing to make right now")} text={t("When a buyer chooses you, the deal shows up here with its deadline.")} />}
     </section>

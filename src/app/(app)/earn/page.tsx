@@ -2,10 +2,11 @@ import Link from "next/link";
 import { requireUser } from "@/server/auth";
 import { getT } from "@/i18n/server";
 import { feed, pulse as livePulse } from "@/server/queries";
-import { CREATOR_SHARE, euros } from "@/domain/rules";
+import { CREATOR_SHARE } from "@/domain/rules";
 import { Cover, I } from "@/components/ui";
 import HowItWorks from "@/components/how-it-works";
 import { EarnStart } from "./start";
+import { money } from "@/lib/money";
 
 /* The page for people who want to earn: what it is, how it works, what it is not. Reached from the
    menu ("Start creating, earn money") and from the buyer home. */
@@ -34,11 +35,11 @@ export default async function Earn() {
         <h1>{t("People ask.")}<br />{t("You make it.")}<br /><span>{t("You get paid.")}</span></h1>
         <p>{t("No followers, no profile to keep up, no DMs. Pick a request you like, make it and the money lands in your account.")}</p>
         <div className="er-cta"><EarnStart creator={u.isCreator} /><span>{t("Free. Verify once, about 5 minutes.")}</span></div>
-        <div className="h-live"><span className="livedot" />{t("{n} requests open now", { n: p.open })}{p.paidCents ? ` · ${t("{amount} paid to creators this week", { amount: euros(p.paidCents) })}` : ""}</div>
+        <div className="h-live"><span className="livedot" />{t("{n} requests open now", { n: p.open })}{p.paidCents ? ` · ${t("{amount} paid to creators this week", { amount: money(p.paidCents) })}` : ""}</div>
       </div>
       <div className="er-cards">{open.map((r, i) => (
         <div key={r.id} className={"er-card media c" + i}><Cover cover={r.cover} frost />
-          <div className="er-card-b"><span>{t("You earn")}</span><b className="num">{euros(Math.round(r.dealCents * CREATOR_SHARE))}</b></div></div>))}</div>
+          <div className="er-card-b"><span>{t("You earn")}</span><b className="num">{money(Math.round(r.dealCents * CREATOR_SHARE))}</b></div></div>))}</div>
     </section>
 
     <HowItWorks variant="earn" />

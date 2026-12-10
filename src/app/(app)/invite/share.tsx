@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useT } from "@/i18n/client";
 import { toast } from "@/components/chrome";
 import { withdrawBalance } from "../actions";
+import { localizeText } from "@/lib/money";
 
 const enc = encodeURIComponent;
 const CHANNELS: [string, string, (u: string, text: string) => string][] = [
@@ -58,6 +59,6 @@ export function Withdraw({ balance, min, ready }: { balance: number; min: number
   const router = useRouter();
   const [pending, start] = useTransition();
   const ok = ready && balance >= min;
-  return <button type="button" className="btn btn-primary" disabled={!ok || pending} title={!ready ? t("To transfer, set up your payouts once.") : balance < min ? t("You can transfer from €10.") : undefined}
+  return <button type="button" className="btn btn-primary" disabled={!ok || pending} title={!ready ? t("To transfer, set up your payouts once.") : balance < min ? localizeText(t("You can transfer from €10.")) : undefined}
     onClick={() => start(async () => { const r = await withdrawBalance(); if (r.ok) { toast(t(r.msg!)); router.refresh(); } else toast(t(r.error), "err"); })}>{pending ? t("Transferring…") : t("Transfer to my account")}</button>;
 }

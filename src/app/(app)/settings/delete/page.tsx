@@ -5,8 +5,9 @@ import { requireUser } from "@/server/auth";
 import { db, schema } from "@/db";
 import { balance } from "@/server/referrals";
 import { I } from "@/components/ui";
-import { euros } from "@/domain/rules";
+
 import DeleteFlow from "./flow";
+import { money } from "@/lib/money";
 
 /* Deleting an account is deliberately a few careful steps: what you lose, then your username and a
    code from your email, then one last button. Open deals must finish first. */
@@ -19,6 +20,6 @@ export default async function DeletePage() {
     <Link href="/settings" className="back"><I n="left" c="sm" />{t("Profile and privacy")}</Link>
     <h1 className="t-h1">{t("Delete your account")}</h1>
     {open ? <div className="banner warn"><I n="alert" /><div className="grow"><b>{t("You still have an open deal")}</b><div className="t-sm">{t("Finish or cancel your open deals first, so nobody loses money. Then you can delete your account.")}</div></div><Link href="/deals" className="btn btn-secondary btn-sm">{t("Open deals")}</Link></div>
-      : <DeleteFlow handle={u.handle} balance={bal ? euros(bal) : null} />}
+      : <DeleteFlow handle={u.handle} balance={bal ? money(bal) : null} />}
   </div>);
 }

@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/server/auth";
 import { profileFor } from "@/server/queries";
 import { Av, I, Stars } from "@/components/ui";
-import { euros } from "@/domain/rules";
+
 import AlbumAsk from "./album-ask";
 import { LABEL, sizeText } from "@/domain/looks-detail";
 import { BlockButton, UnblockButton } from "@/components/block-button";
@@ -14,6 +14,7 @@ import { redirect } from "next/navigation";
 import { cached } from "@/server/translate";
 import { canSendPersonal, inCircle, workedWith, circleFans, HEAD_START } from "@/server/circle";
 import { CircleButton } from "./circle-button";
+import { money } from "@/lib/money";
 
 const ago = (d: Date, t: (s: string, v?: Record<string, string | number>) => string) => {
   const days = Math.max(0, Math.round((Date.now() - d.getTime()) / 86_400_000));
@@ -68,7 +69,7 @@ export default async function Creator({ params }: { params: Promise<{ handle: st
           <div className="optrow" style={{ marginTop: 10 }}>{p.makes.map((d) => <span key={d} className="chip is-on" style={{ pointerEvents: "none" }}>{L(d)}</span>)}</div>
           {p.never.length ? <p className="cp-never"><b>{t("Never")}</b> {p.never.map((d) => L(d).toLowerCase()).join(", ")}</p> : null}
           <div className="list" style={{ marginTop: 14 }}>{[["Short video, 5 min", p.fromCents + 2000], ["Photo set, 6 photos", p.fromCents], ["Voice note, 2 min", Math.max(2000, p.fromCents - 1500)]].map(([l, c]) => (
-            <div key={l as string} className="lrow" style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}><span>{t(l as string)}</span><b className="num">{t("From")} {euros(c as number)}</b></div>))}</div></section>
+            <div key={l as string} className="lrow" style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}><span>{t(l as string)}</span><b className="num">{t("From")} {money(c as number)}</b></div>))}</div></section>
         {me.supportOrg ? <section className="cp-sec"><span className="eyebrow">{t("Support organisation")}</span>
           <form className="bo-inline" style={{ marginTop: 10 }} action={async (f) => { "use server"; const m = await requireUser(); await contactCreator(m.id, u.handle, String(f.get("msg") ?? "")); redirect(`/c/${u.handle}?sent=1`); }}>
             <input className="input" name="msg" placeholder={t("Write to {name} as {org}", { name: u.handle, org: me.supportOrg })} required minLength={10} /><button className="btn btn-primary btn-sm">{t("Send")}</button></form></section> : null}

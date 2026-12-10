@@ -7,8 +7,9 @@ import { db } from "@/db";
 import { topBudgets, boardTotals } from "@/server/queries";
 import { owner, getConfig } from "@/server/referrals";
 import { publicReviews } from "@/server/creatorreviews";
-import { euros, CAT_LABEL } from "@/domain/rules";
+import { CAT_LABEL } from "@/domain/rules";
 import { COMPANY } from "@/config/company";
+import { money } from "@/lib/money";
 
 export const metadata: Metadata = share({ title: "Create on ByRequest · Get paid for requests", description: "Buyers post what they would like, with the budget reserved up front. Verified creators pick what fits them and get paid after delivery. No followers needed.", path: "/creators", index: true });
 export const dynamic = "force-dynamic";
@@ -76,9 +77,9 @@ export default async function Creators({ searchParams }: { searchParams: Promise
       </div>
       {top[0] ? (<div className="cy-phone" aria-hidden="true"><div className="cy-scr">
         <div className="cy-ph-top"><span>{t("For you")}</span><i>{board.open} {t("open")}</i></div>
-        <div className="cy-req"><small>{t(CAT_LABEL[top[0].category])}</small><b>{L(top[0].title, top[0].category)}</b><div className="cy-req-m"><em>{euros(top[0].dealCents)}</em><span>{t("Paid up front")}</span></div><div className="cy-req-b">{t("Apply")}</div></div>
-        {top.slice(1, 3).map((r) => (<div key={r.id} className="cy-req sm"><small>{t(CAT_LABEL[r.category])}</small><b>{L(r.title, r.category)}</b><em>{euros(r.dealCents)}</em></div>))}
-        <div className="cy-toast"><span>€</span><div><b>{t("Payment received")}</b><small>{euros(top[0].dealCents)} · {t("just now")}</small></div></div>
+        <div className="cy-req"><small>{t(CAT_LABEL[top[0].category])}</small><b>{L(top[0].title, top[0].category)}</b><div className="cy-req-m"><em>{money(top[0].dealCents)}</em><span>{t("Paid up front")}</span></div><div className="cy-req-b">{t("Apply")}</div></div>
+        {top.slice(1, 3).map((r) => (<div key={r.id} className="cy-req sm"><small>{t(CAT_LABEL[r.category])}</small><b>{L(r.title, r.category)}</b><em>{money(r.dealCents)}</em></div>))}
+        <div className="cy-toast"><span>€</span><div><b>{t("Payment received")}</b><small>{money(top[0].dealCents)} · {t("just now")}</small></div></div>
       </div></div>) : null}
     </section>
 
@@ -90,12 +91,12 @@ export default async function Creators({ searchParams }: { searchParams: Promise
 
     <section className="cy-stories">{STORIES.map((x) => (<figure key={x.by}><b>{x.amount}</b><small>{t(x.when)}</small><blockquote>“{t(x.q)}”</blockquote><figcaption><span className="cy-stars">★★★★★</span>{x.by} · creator</figcaption></figure>))}</section>
 
-    {feed.length ? (<div className="cy-ticker" aria-hidden="true"><div>{[...feed, ...feed].map((f, i) => <span key={i}>{t(CAT_LABEL[f.category as keyof typeof CAT_LABEL])} <i>{t("up to")}</i> <b>{euros(f.deal_cents)}</b></span>)}</div></div>) : null}
+    {feed.length ? (<div className="cy-ticker" aria-hidden="true"><div>{[...feed, ...feed].map((f, i) => <span key={i}>{t(CAT_LABEL[f.category as keyof typeof CAT_LABEL])} <i>{t("up to")}</i> <b>{money(f.deal_cents)}</b></span>)}</div></div>) : null}
 
     {top.length ? (<section className="cy-sec" id="money">
       <span className="cy-live"><i />{t("Waiting for a creator right now")}</span>
       <h2>{t("This is what gets paid.")}</h2>
-      <div className="cy-money">{top.map((r) => (<div key={r.id}><small>{t(CAT_LABEL[r.category])}</small><i>{t("up to")}</i><b>{euros(r.dealCents)}</b><span>{L(r.title, r.category)}</span></div>))}</div>
+      <div className="cy-money">{top.map((r) => (<div key={r.id}><small>{t(CAT_LABEL[r.category])}</small><i>{t("up to")}</i><b>{money(r.dealCents)}</b><span>{L(r.title, r.category)}</span></div>))}</div>
       <div className="cy-mid">{cta("Claim your first request")}</div>
     </section>) : null}
 

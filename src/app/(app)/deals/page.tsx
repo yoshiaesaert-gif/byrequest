@@ -3,9 +3,10 @@ import { cookies } from "next/headers";
 import { requireUser } from "@/server/auth";
 import { myDeals, myOffers, myRequests } from "@/server/queries";
 import { Cover, Empty, I, leftLabel } from "@/components/ui";
-import { CAT_LABEL, amountLabel, euros } from "@/domain/rules";
+import { CAT_LABEL, amountLabel } from "@/domain/rules";
 import { getT } from "@/i18n/server";
 import { textsIn } from "@/server/translate";
+import { money } from "@/lib/money";
 
 const LABEL: Record<string, [string, string]> = {
   held: ["In progress", "brand"], reviewing: ["Being reviewed", "brand"], delivered: ["In vault · 24h to object", "amber"],
@@ -36,7 +37,7 @@ export default async function Deals() {
 
     <section className="sec"><div className="sec-h"><h2 className="t-h2">{t("Deals")}</h2></div>
       {mine.length ? <div className="card dlist" style={{ padding: "4px 16px" }}><div className="list">{mine.map(({ d, r }) => (
-        <Link key={d.id} href={`/deals/${d.id}`} className="lrow"><div className="media"><Cover cover={r.cover} /></div><div style={{ minWidth: 0 }}><b>{L(r.title)}</b><div className="t-sm muted">{t(CAT_LABEL[r.category])} · {euros(sell ? d.creatorCents : d.dealCents)}{sell ? ` ${t("for you")}` : ""}</div></div>
+        <Link key={d.id} href={`/deals/${d.id}`} className="lrow"><div className="media"><Cover cover={r.cover} /></div><div style={{ minWidth: 0 }}><b>{L(r.title)}</b><div className="t-sm muted">{t(CAT_LABEL[r.category])} · {money(sell ? d.creatorCents : d.dealCents)}{sell ? ` ${t("for you")}` : ""}</div></div>
           <span className={"badge " + LABEL[d.status][1]}>{t(LABEL[d.status][0])}</span></Link>))}</div></div>
         : <Empty icon="deals" title={t("No deals yet")} text={sell ? t("Make an offer on a request. When a buyer picks you, the deal appears here.") : t("Accept an offer on one of your requests to start a deal.")} />}
     </section>

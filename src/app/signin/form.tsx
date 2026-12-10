@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { BUYER_COUNTRIES } from "@/config/compliance";
 import { PasskeySignIn } from "@/components/passkey";
 import { sendCode, checkCode, createAccount, appealClosed, handleFree, type AuthState } from "./actions";
+import { money } from "@/lib/money";
 
 
 
@@ -99,11 +100,11 @@ function Join({ create, pending, error, intent, refCode }: { create: (f: FormDat
       <div className="roles">
         <button type="button" className={"role-c media" + (f.intent === "buy" ? " on" : "")} onClick={() => { setF({ ...f, intent: "buy" }); go(1); }}>
           <img className="cimg" src="/img/c05.webp" alt="" /><span className="role-shade" />
-          <span className="role-chip">{t("Video")} · 10 min · <b>€80</b></span>
+          <span className="role-chip">{t("Video")} · 10 min · <b>{money(8000)}</b></span>
           <span className="role-tx"><b>{t("I want content made for me")}</b><span>{t("Describe what you want and set your budget. Verified creators apply, you choose who makes it.")}</span></span></button>
         <button type="button" className={"role-c media" + (f.intent === "earn" ? " on" : "")} onClick={() => { setF({ ...f, intent: "earn" }); go(1); }}>
           <img className="cimg" src="/img/c21.webp" alt="" /><span className="role-shade" />
-          <span className="role-chip earn">{t("You earn")} <b>€64</b></span>
+          <span className="role-chip earn">{t("You earn")} <b>{money(6400)}</b></span>
           <span className="role-tx"><b>{t("I am a content creator")}</b><span>{t("Pick the requests you like, make them and get paid. No followers needed.")}</span></span></button>
       </div>
     </div>) : null}

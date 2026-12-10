@@ -6,6 +6,7 @@ import { useEffect, useState, useTransition } from "react";
 import { postRequest } from "../actions";
 import { toast } from "@/components/chrome";
 import { CAT_LABEL, amountLabel, quote, suggestPrice, type VaultPeriod } from "@/domain/rules";
+import { money, localizeText } from "@/lib/money";
 
 type Cat = "video" | "photos" | "voice" | "custom";
 type Face = "not_needed" | "optional" | "required";
@@ -30,7 +31,7 @@ const TIPS: Record<(typeof STEPS)[number], string[]> = {
   budget: ["Your budget is the amount creators see on the board.", "A service fee and VAT come on top. You see the total before you pay.", "Not approved, or nobody applies? You get everything back."],
   review: ["You pay now. The payment partner holds the money until delivery.", "A person checks your request before it goes live, usually within a few hours."],
 };
-const euros2 = (c: number) => "€" + (c / 100).toFixed(2);
+const euros2 = (c: number) => money(c, true);
 const Ico = ({ n, c }: { n: string; c?: string }) => <svg className={"ico " + (c ?? "")} aria-hidden="true"><use href={`#i-${n}`} /></svg>;
 const DRAFT = "brq_post_draft";
 
@@ -102,7 +103,7 @@ export default function Wizard({ initial, vatBp, ageOk, waiver, freeFee = false,
   const card = (
     <div className="rq wz-card" style={{ pointerEvents: "none" }}>
       <div className="media">{w.neutral ? <span className={"neutralbg g-" + w.tint} /> : <><img className="cimg" src={`/img/${preview}.webp`} alt="" /><span className="cscrim" /><span className="frost" /></>}
-        <div className="ov"><div><div className="bn num">{w.amount}<small>{w.category === "photos" ? "PHOTOS" : w.category === "voice" ? "MIN VOICE" : w.category === "custom" ? "MIN CUSTOM" : "MIN VIDEO"}</small></div></div><div className="pr"><span className="lbl">{t("Budget")}</span><b className="num">€{price}</b></div></div></div>
+        <div className="ov"><div><div className="bn num">{w.amount}<small>{w.category === "photos" ? "PHOTOS" : w.category === "voice" ? "MIN VOICE" : w.category === "custom" ? "MIN CUSTOM" : "MIN VIDEO"}</small></div></div><div className="pr"><span className="lbl">{t("Budget")}</span><b className="num">{money(price * 100)}</b></div></div></div>
       <div><div className="t">{w.title || t("Your request")}</div><div className="m">{t(CAT_LABEL[w.category])} · {t(w.who)} · {ageLabel}</div></div>
     </div>);
 
@@ -148,22 +149,22 @@ export default function Wizard({ initial, vatBp, ageOk, waiver, freeFee = false,
             <div className="bd">
               <div className="bd-main">
                 <div className="bd-amt"><button type="button" onClick={() => set({ price: Math.max(15, price - 5) })} aria-label={t("Lower")}><Ico n="minus" /></button>
-                  <span className="num" aria-live="polite">€{price}</span>
+                  <span className="num" aria-live="polite">{money(price * 100)}</span>
                   <button type="button" onClick={() => set({ price: Math.min(2000, price + 5) })} aria-label={t("Higher")}><Ico n="plus" /></button></div>
                 {breakdown}
                 <div className="tape" aria-hidden="true">
                   <div className="tape-in" style={{ transform: `translateX(-${((Math.min(price, 300) - 10) / 5) * 14}px)` }}>
                     <span className="tape-band" style={{ left: ((suggested * 0.85 - 10) / 5) * 14, width: ((suggested * 0.35) / 5) * 14 }} />
-                    {Array.from({ length: 59 }, (_, k) => { const v = 10 + k * 5; return <i key={v} className={v % 50 === 0 ? "big" : v % 10 === 0 ? "mid" : ""} style={{ left: k * 14 }}>{v % 50 === 0 ? <em>€{v}</em> : null}</i>; })}
+                    {Array.from({ length: 59 }, (_, k) => { const v = 10 + k * 5; return <i key={v} className={v % 50 === 0 ? "big" : v % 10 === 0 ? "mid" : ""} style={{ left: k * 14 }}>{v % 50 === 0 ? <em>{money(v * 100)}</em> : null}</i>; })}
                   </div>
                   <span className="tape-needle" />
                 </div>
                 <input className="tape-range" type="range" min={15} max={300} step={5} value={Math.min(price, 300)} onChange={(e) => set({ price: Number(e.target.value) })} aria-label={t("Price")} />
                 <p className={"bd-say " + zone}>{zone === "low" ? t("Below what we suggest. Fewer creators may apply.") : zone === "high" ? t("Generous. This one will stand out on the board.") : t("A fair price for this request.")}
-                  {price !== suggested ? <button type="button" className="bd-reset" onClick={() => set({ price: null })}>{t("Use suggestion: €{n}", { n: suggested })}</button> : null}</p>
+                  {price !== suggested ? <button type="button" className="bd-reset" onClick={() => set({ price: null })}>{localizeText(t("Use suggestion: €{n}", { n: suggested }))}</button> : null}</p>
               </div>
               {ups.length ? <div className="bd-ups"><b>{t("Want more?")}</b>{ups.map((u) => (
-                <button key={u.l} type="button" onClick={() => set({ ...u.p, price: null })}><span className="num">+€{u.extra}</span>{t(u.l)}<Ico n="right" c="sm" /></button>))}</div> : null}
+                <button key={u.l} type="button" onClick={() => set({ ...u.p, price: null })}><span className="num">+{money(u.extra * 100)}</span>{t(u.l)}<Ico n="right" c="sm" /></button>))}</div> : null}
             </div></>)}
 
           {step === "review" && (<><h2>{t("Ready to post?")}</h2><p className="lead">{t("You pay now. The payment partner holds the money until delivery. Not approved, or nobody applies? You get everything back.")}</p>
@@ -189,7 +190,7 @@ export default function Wizard({ initial, vatBp, ageOk, waiver, freeFee = false,
         <aside className="wz-aside">
           <span className="wz-cap">{t("Live preview")}</span>
           {card}
-          <div className="wz-price"><span>{t("Budget")} <b className="num">€{price}</b></span><span className="wz-pay-l">{t("You pay")} <b className="num">{euros2(q.total - (useBal ? Math.min(balance, q.total) : 0))}</b></span></div>
+          <div className="wz-price"><span>{t("Budget")} <b className="num">{money(price * 100)}</b></span><span className="wz-pay-l">{t("You pay")} <b className="num">{euros2(q.total - (useBal ? Math.min(balance, q.total) : 0))}</b></span></div>
           <div className="wz-tips"><b><Ico n="spark" c="sm" />{t("Tips")}</b><ul>{TIPS[step].map((x) => <li key={x}>{t(x)}</li>)}</ul></div>
         </aside>
       </div>

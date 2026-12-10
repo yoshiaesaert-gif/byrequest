@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/i18n/client";
+import { money, localizeText } from "@/lib/money";
 
 /* "How it works": a slim ribbon on the home page that opens a four step tutorial over a glass wall.
    Two tours: one for people who ask (buyers), one for people who earn (creators). */
@@ -40,7 +41,7 @@ function Stage({ k }: { k: K }) {
     <span className="hw-kick">{t("Video")} · 10 min</span>
     <b className="hw-title">{t("long shower, no rush")}</b>
     <div className="hw-row"><span className="hw-pill">{t("Woman")}, {t("{a} to {b}", { a: 25, b: 40 })}</span><span className="hw-pill">{t("Face optional")}</span></div>
-    <div className="hw-earn"><span style={{ color: "#4434E6" }}>{t("Your budget")}</span><b className="num">€120</b></div>
+    <div className="hw-earn"><span style={{ color: "#4434E6" }}>{t("Your budget")}</span><b className="num">{money(12000)}</b></div>
     <div className="hw-free">{t("Held until delivery")}</div>
   </div>);
   if (k === "offers") return (<div className="hw-mock hw-offers">
@@ -49,7 +50,7 @@ function Stage({ k }: { k: K }) {
   </div>);
   if (k === "choose") return (<div className="hw-mock hw-cash">
     <div className="hw-lockbig"><Ico d={ICONS.choose} /></div>
-    <div className="hw-plus num" style={{ fontSize: "3.6rem" }}>€120</div>
+    <div className="hw-plus num" style={{ fontSize: "3.6rem" }}>{money(12000)}</div>
     <div className="hw-held">{t("Held by the payment partner")}</div>
     <div className="hw-track">{[t("You accept"), t("It is made"), t("It matches"), t("Released")].map((x, i) => <span key={x} style={{ animationDelay: `${0.2 + i * 0.25}s` }}>{x}</span>)}</div>
   </div>);
@@ -61,7 +62,7 @@ function Stage({ k }: { k: K }) {
     <span className="hw-kick">{t("Video")} · 10 min</span>
     <b className="hw-title">{t("long shower, no rush")}</b>
     <div className="hw-row"><span className="hw-pill">{t("Face optional")}</span><span className="hw-pill">{t("Within 48 hours")}</span></div>
-    <div className="hw-earn"><span>{t("You earn")}</span><b className="num">€96</b></div>
+    <div className="hw-earn"><span>{t("You earn")}</span><b className="num">{money(9600)}</b></div>
   </div>);
   if (k === "anon") return (<div className="hw-mock hw-anon">
     <div className="hw-who"><span className="hw-q">?</span><span className="hw-ring" /></div>
@@ -71,10 +72,10 @@ function Stage({ k }: { k: K }) {
   if (k === "offer") return (<div className="hw-mock hw-offer">
     {[t("No face"), t("Vault 30 days"), t("Deliver within 24 hours")].map((x, i) => <div key={x} className="hw-opt" style={{ animationDelay: `${0.15 + i * 0.18}s` }}><i />{x}</div>)}
     <div className="hw-send">{t("Send offer")}</div>
-    <div className="hw-lock"><Ico d="M7 11V8a5 5 0 0110 0v3M5.5 11h13v9h-13z" />{t("€120 secured before you start")}</div>
+    <div className="hw-lock"><Ico d="M7 11V8a5 5 0 0110 0v3M5.5 11h13v9h-13z" />{localizeText(t("€120 secured before you start"))}</div>
   </div>);
   return (<div className="hw-mock hw-cash">
-    <div className="hw-plus num">+€96</div>
+    <div className="hw-plus num">+{money(9600)}</div>
     <div className="hw-track">{[t("Upload"), t("Check"), t("24h"), t("Paid")].map((x, i) => <span key={x} style={{ animationDelay: `${0.2 + i * 0.25}s` }}>{x}</span>)}</div>
     <div className="hw-no"><span>{t("No profile")}</span><span>{t("No followers")}</span><span>{t("No hassle")}</span></div>
   </div>);

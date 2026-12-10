@@ -20,7 +20,8 @@ import { parseAsk as parseAskHref } from "@/components/ask-parse";
 import { PromiseIcon } from "@/components/promise-icons";
 import Tips from "@/components/tips";
 import { tipsFor } from "@/content/tips";
-import { CAT_LABEL, CREATOR_SHARE, euros, amountLabel, type Category } from "@/domain/rules";
+import { CAT_LABEL, CREATOR_SHARE, amountLabel, type Category } from "@/domain/rules";
+import { money } from "@/lib/money";
 
 const greet = () => { const h = new Date().getHours(); return h < 5 ? "Late night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; };
 
@@ -82,7 +83,7 @@ async function BuyerHome({ userId, handle, welcome, creator }: { userId: string;
   for (const c of cands) { const d3 = c.o.filter((x) => x.u.avatar?.kind === "3d"); if (d3.length >= 2) c.o = d3; }
   const best = cands.sort((a, b) => b.o.length - a.o.length)[0];
   const hero = best ? {
-    req: { id: best.r.id, title: best.r.title, cover: best.r.cover, amount: best.r.amount, unit: best.r.category === "photos" ? "photos" : best.r.category === "worn" ? "item" : "min", earn: euros(Math.round(best.r.dealCents * CREATOR_SHARE)), ages: t("{a} to {b}", { a: best.r.ageMin, b: best.r.ageMax }), left: leftLabel(best.r.closesAt, t), unitLabel: t(best.r.category === "photos" ? "photos" : best.r.category === "worn" ? "item" : "min"), earnLabel: t("Earn"), offerWord: t("offer"), offersWord: t("offers") },
+    req: { id: best.r.id, title: best.r.title, cover: best.r.cover, amount: best.r.amount, unit: best.r.category === "photos" ? "photos" : best.r.category === "worn" ? "item" : "min", earn: money(Math.round(best.r.dealCents * CREATOR_SHARE)), ages: t("{a} to {b}", { a: best.r.ageMin, b: best.r.ageMax }), left: leftLabel(best.r.closesAt, t), unitLabel: t(best.r.category === "photos" ? "photos" : best.r.category === "worn" ? "item" : "min"), earnLabel: t("Earn"), offerWord: t("offer"), offersWord: t("offers") },
     offers: best.o.slice(0, 5).map(({ o, u: c }) => ({
       handle: c.handle,
       look: c.avatar?.kind === "3d" ? `/av/${c.avatar.look}.webp` : c.avatar?.kind === "built" && c.avatar.svg ? svgSrc(c.avatar.svg) : null,
@@ -107,7 +108,7 @@ async function BuyerHome({ userId, handle, welcome, creator }: { userId: string;
         <div className="h-ask"><Ask /></div>
         <div className="h-ex">{EXAMPLES.map((e) => <Link key={e} href={parseAskHref(e)}>{t(e)}</Link>)}</div>
         <div className="h-cta"><Link href="/post" className="btn btn-brand btn-lg"><I n="plus" c="sm" />{t("Post a request")}</Link><span>{t("You pay when you post. Not approved, or nobody applies? Full refund.")}</span></div>
-        <div className="h-live"><span className="livedot" />{t("{n} requests open now", { n: pulse.open })}{pulse.paidCents ? ` · ${t("{amount} paid to creators this week", { amount: euros(pulse.paidCents) })}` : ""}</div>
+        <div className="h-live"><span className="livedot" />{t("{n} requests open now", { n: pulse.open })}{pulse.paidCents ? ` · ${t("{amount} paid to creators this week", { amount: money(pulse.paidCents) })}` : ""}</div>
       </div>
       {hero ? <HeroLive req={hero.req} offers={hero.offers} /> : null}
     </section>
@@ -146,12 +147,12 @@ async function BuyerHome({ userId, handle, welcome, creator }: { userId: string;
     <section className="h-sec h-split">
       <div className="h-most"><span className="h-kick dark">{t("Top budgets")}</span><h2>{t("What others pay right now")}</h2>
         <ol>{topPaid.map((x, i) => (
-          <li key={x.id}><span className="ix num">{String(i + 1).padStart(2, "0")}</span><div><b>{TL(x.title)}</b><span>{t(CAT_LABEL[x.category])} · {amountLabel(x.category, x.amount, t)}</span></div><b className="h-top-eur num">{euros(x.dealCents)}</b><Link href={`/requests/${x.id}`} aria-label={TL(x.title)}><I n="right" /></Link></li>))}</ol></div>
+          <li key={x.id}><span className="ix num">{String(i + 1).padStart(2, "0")}</span><div><b>{TL(x.title)}</b><span>{t(CAT_LABEL[x.category])} · {amountLabel(x.category, x.amount, t)}</span></div><b className="h-top-eur num">{money(x.dealCents)}</b><Link href={`/requests/${x.id}`} aria-label={TL(x.title)}><I n="right" /></Link></li>))}</ol></div>
       <div className="h-how"><span className="h-kick">{t("How it works")}</span>
         <div className="h-step"><span className="num">1</span><div><b>{t("Ask")}</b><p>{t("Type, length, who, budget. Paid when posted, held until delivery.")}</p></div></div>
         <div className="h-step"><span className="num">2</span><div><b>{t("Choose")}</b><p>{t("Compare candidates: face or not, vault time, rating.")}</p></div></div>
         <div className="h-step"><span className="num">3</span><div><b>{t("Enjoy")}</b><p>{t("Checked, reviewed, in your private vault.")}</p></div></div>
-        <div className="h-stats"><div><b className="num">{totals.open}</b><span>{t("open requests now")}</span></div><div><b className="num">{euros(totals.cents)}</b><span>{t("in budgets on the board")}</span></div></div>
+        <div className="h-stats"><div><b className="num">{totals.open}</b><span>{t("open requests now")}</span></div><div><b className="num">{money(totals.cents)}</b><span>{t("in budgets on the board")}</span></div></div>
         <Link href="/post" className="btn btn-white btn-lg">{t("Post a request")}</Link></div>
     </section>
 
@@ -161,7 +162,7 @@ async function BuyerHome({ userId, handle, welcome, creator }: { userId: string;
       <section className="h-sec"><div className="h-head"><div><span className="h-kick dark">{t("Open profiles")}</span><h2>{t("Creators you can ask directly")}</h2></div><span className="t-sm muted">{t("Others only show when they make you an offer")}</span></div>
         <div className="creators">{[...shuffled(creators.filter((x) => /^p\d\d$/.test(lookOf(x.u)))), ...shuffled(creators.filter((x) => !/^p\d\d$/.test(lookOf(x.u))))].map(({ u: c, p }) => (
           <Link key={c.id} href={`/c/${c.handle}`} className="cr"><div className="media avfill"><Av a={c.avatar} name={c.handle} size={300} square /><div className="top"><span className="badge glass">{p.showsFace ? t("Face shown") : t("No face")}</span></div></div>
-            <div><div className="row"><b>{c.handle}</b><span className="t-sm"><Stars sum={c.ratingSum} count={c.ratingCount} t={t} /></span></div><div className="m">{c.ratingCount ? `${t("{n} deals", { n: c.ratingCount })} · ` : ""}{t("from {amount}", { amount: euros(p.fromCents) })}</div></div></Link>))}</div>
+            <div><div className="row"><b>{c.handle}</b><span className="t-sm"><Stars sum={c.ratingSum} count={c.ratingCount} t={t} /></span></div><div className="m">{c.ratingCount ? `${t("{n} deals", { n: c.ratingCount })} · ` : ""}{t("from {amount}", { amount: money(p.fromCents) })}</div></div></Link>))}</div>
       </section>) : null}
 
     {!creator ? <section className="h-cross">
@@ -205,7 +206,7 @@ async function CreatorHome({ userId, handle, board }: { userId: string; handle: 
             return <li key={k} className={done ? "done" : wait ? "wait" : ""}><span className="cs-n">{done ? "✓" : i + 1}</span><div><b>{t(l)}</b><span>{done ? t("Done") : wait ? t("Being checked") : t(d)}</span></div></li>; })}</ol>
         </section>
     </> : (() => {
-      const top = topPaid[0]; const gets = top ? euros(Math.round(top.dealCents * CREATOR_SHARE)) : null;
+      const top = topPaid[0]; const gets = top ? money(Math.round(top.dealCents * CREATOR_SHARE)) : null;
       const steps: [boolean, string, string, string | null][] = [
         [true, t("Verified and approved"), t("Identity, agreement and payouts"), null],
         [!missing.length, t("Public profile"), missing.length ? t("{n} details to add", { n: missing.length }) : t("Buyers can picture you"), missing.length ? "/settings#creator" : null],
@@ -218,7 +219,7 @@ async function CreatorHome({ userId, handle, board }: { userId: string; handle: 
           <h1 className="t-display">{gets ? t("Earn {amount} with one request.", { amount: gets }) : t("Make it with your phone. Get paid within a day.")}</h1>
           <p className="muted">{t("Pick a request that fits you, make it in your own time and keep 80%. Paid automatically 24 hours after delivery.")}</p>
           <div className="optrow">{missing.length ? <Link href="/settings#creator" className="btn btn-primary btn-lg">{t("Complete my profile")}</Link> : <Link href="/for-you" className="btn btn-primary btn-lg"><I n="foryou" c="sm" />{t("Find your request")}</Link>}
-            {top ? <Link href={`/requests/${top.id}`} className="btn btn-secondary btn-lg">{t("See the top request")} · {euros(top.dealCents)}</Link> : null}</div></div>
+            {top ? <Link href={`/requests/${top.id}`} className="btn btn-secondary btn-lg">{t("See the top request")} · {money(top.dealCents)}</Link> : null}</div></div>
         <ol className="c-path" aria-label={t("Your way to your first earnings")}>{steps.map(([done, title, sub, href], i) => {
           const body = <><span className="c-path-n">{done ? <I n="check" c="sm" /> : i + 1}</span><span className="c-path-tx"><b>{title}</b><span>{sub}</span></span>{href && !done ? <I n="right" c="sm" /> : null}</>;
           return <li key={i} className={(done ? "done" : "") + (i === next ? " now" : "")}>{href && !done ? <Link href={href}>{body}</Link> : <div>{body}</div>}</li>; })}</ol>
@@ -228,9 +229,9 @@ async function CreatorHome({ userId, handle, board }: { userId: string; handle: 
 
     <div className="earn-hero">
       <div className="card earn-card">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}><div><span className="eyebrow">{t("Earned this month")}</span><div className="big num" style={{ marginTop: 10 }}>{euros(earn.monthCents)}</div></div>{earn.heldCents ? <span className="badge amber">{t("{amount} waiting for payout setup", { amount: euros(earn.heldCents) })}</span> : null}</div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}><div><span className="eyebrow">{t("Earned this month")}</span><div className="big num" style={{ marginTop: 10 }}>{money(earn.monthCents)}</div></div>{earn.heldCents ? <span className="badge amber">{t("{amount} waiting for payout setup", { amount: money(earn.heldCents) })}</span> : null}</div>
         <svg className="spark" viewBox="0 0 600 80" preserveAspectRatio="none" role="img" aria-label="Weekly earnings, last 12 weeks"><path d={`${d} L600 80 L0 80 Z`} fill="var(--brand-soft)" /><path d={d} fill="none" stroke="var(--brand)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" /></svg>
-        <div className="kv"><div><b className="num">{euros(earn.pendingCents)}</b><span>{t("In progress")}</span></div><div><b>{a.caps.receivePayouts ? t("After delivery") : t("Not yet")}</b><span>{t("Next payout")}</span></div><div><b className="num">{pendingOffers}</b><span>{t("Open offers")}</span></div></div>
+        <div className="kv"><div><b className="num">{money(earn.pendingCents)}</b><span>{t("In progress")}</span></div><div><b>{a.caps.receivePayouts ? t("After delivery") : t("Not yet")}</b><span>{t("Next payout")}</span></div><div><b className="num">{pendingOffers}</b><span>{t("Open offers")}</span></div></div>
       </div>
       <div className="card terms"><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><h3 className="t-h3">{t("Preview requests")}</h3><Link href="/studio" className="btn btn-ghost btn-sm">{t("Studio")}</Link></div>
         <p className="t-sm muted">{t("Buyers who are choosing can ask for a view once preview. You decide.")}</p>
@@ -251,7 +252,7 @@ async function CreatorHome({ userId, handle, board }: { userId: string; handle: 
               <div className="h-feat-top"><span className="h-chip">{t("New")}</span><span className="h-chip">{leftLabel(feat.closesAt, t)}</span></div>
               <div className="h-feat-num num">{feat.amount}<small>{t(feat.category === "photos" ? "PHOTOS" : feat.category === "voice" ? "MIN VOICE" : feat.category === "custom" ? "MIN CUSTOM" : "MIN VIDEO")}</small></div>
               <div className="h-feat-b"><div><span className="h-kick">{t(CAT_LABEL[feat.category])} · {t(feat.who)}, {t("{a} to {b}", { a: feat.ageMin, b: feat.ageMax })}</span><h3>{feat.title}</h3><BuyerLine b={feat.buyer} t={t} light />{feat.house ? <span className="by-brq" style={{ color: "rgba(255,255,255,.7)" }}>{t("by ByRequest")}</span> : null}</div>
-                <div className="h-earn"><span>{t("Budget")}</span><b className="num">{euros(feat.dealCents)}</b><small>{t("You get {amount}", { amount: euros(Math.round(feat.dealCents * CREATOR_SHARE)) })}</small></div></div>
+                <div className="h-earn"><span>{t("Budget")}</span><b className="num">{money(feat.dealCents)}</b><small>{t("You get {amount}", { amount: money(Math.round(feat.dealCents * CREATOR_SHARE)) })}</small></div></div>
             </div>
           </Link>
           {rest.slice(0, 6).map((r) => <RequestCard key={r.id} r={r} t={t} />)}
@@ -281,12 +282,12 @@ async function CreatorHome({ userId, handle, board }: { userId: string; handle: 
     <section className="h-sec h-split">
       <div className="h-most"><span className="h-kick dark">{t("Top budgets")}</span><h2>{t("Best paid requests right now")}</h2>
         <ol>{topPaid.map((x, i) => (
-          <li key={x.id}><span className="ix num">{String(i + 1).padStart(2, "0")}</span><div><b>{TL(x.title)}</b><span>{t(CAT_LABEL[x.category])} · {amountLabel(x.category, x.amount, t)} · {t("You get {amount}", { amount: euros(Math.round(x.dealCents * CREATOR_SHARE)) })}</span></div><b className="h-top-eur num">{euros(x.dealCents)}</b><Link href={`/requests/${x.id}`} aria-label={TL(x.title)}><I n="right" /></Link></li>))}</ol></div>
+          <li key={x.id}><span className="ix num">{String(i + 1).padStart(2, "0")}</span><div><b>{TL(x.title)}</b><span>{t(CAT_LABEL[x.category])} · {amountLabel(x.category, x.amount, t)} · {t("You get {amount}", { amount: money(Math.round(x.dealCents * CREATOR_SHARE)) })}</span></div><b className="h-top-eur num">{money(x.dealCents)}</b><Link href={`/requests/${x.id}`} aria-label={TL(x.title)}><I n="right" /></Link></li>))}</ol></div>
       <div className="h-how"><span className="h-kick">{t("How it works")}</span>
         <div className="h-step"><span className="num">1</span><div><b>{t("Pick")}</b><p>{t("Only requests you like. The amount is on it.")}</p></div></div>
         <div className="h-step"><span className="num">2</span><div><b>{t("Make")}</b><p>{t("In your own time, face or not.")}</p></div></div>
         <div className="h-step"><span className="num">3</span><div><b>{t("Get paid")}</b><p>{t("After the check, straight to your account.")}</p></div></div>
-        <div className="h-stats"><div><b className="num">{totals.open}</b><span>{t("open requests now")}</span></div><div><b className="num">{euros(totals.cents)}</b><span>{t("in budgets on the board")}</span></div></div>
+        <div className="h-stats"><div><b className="num">{totals.open}</b><span>{t("open requests now")}</span></div><div><b className="num">{money(totals.cents)}</b><span>{t("in budgets on the board")}</span></div></div>
         <Link href="/for-you" className="btn btn-white btn-lg">{t("Open the board")}</Link></div>
     </section>
   </div>);

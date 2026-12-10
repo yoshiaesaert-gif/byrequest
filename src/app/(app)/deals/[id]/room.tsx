@@ -8,6 +8,7 @@ import { toast } from "@/components/chrome";
 import { UpTile, useUploads } from "@/components/uploads";
 import { when } from "@/components/ui";
 import { useLocale, useT } from "@/i18n/client";
+import { money } from "@/lib/money";
 
 type Props = {
   me: { id: string; handle: string; role: "buyer" | "creator" };
@@ -20,7 +21,7 @@ type Props = {
   blocked: "me" | "them" | null;   // the chat stops after a block; the deal itself keeps its protection
 };
 const Ico = ({ n, c }: { n: string; c?: string }) => <svg className={"ico " + (c ?? "")} aria-hidden="true"><use href={`#i-${n}`} /></svg>;
-const eur = (c: number) => "€" + Math.round(c / 100);
+const eur = (c: number) => money(c);
 const noop = () => () => {};
 const REASONS = ["Not what was agreed", "Face does not match the offer", "Unusable, for example black or silent", "Someone other than the creator"];
 

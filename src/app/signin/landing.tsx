@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useT } from "@/i18n/client";
 import LangSwitch from "@/components/lang-switch";
 import SignInForm from "./form";
+import { money } from "@/lib/money";
 
 /* One screen: the board on the left, sign in on the right. A switch on the image speaks to either
    side: buyers see what they pay, creators see the same requests as what they earn. The choice
@@ -45,7 +46,7 @@ export default function Landing({ initial, year, invite }: { initial?: "buy" | "
             <div key={c.k} className={`fc ${c.k} media`}><img className="cimg" src={`/img/${c.cover}.webp`} alt="" /><span className="cscrim" />
               <span className="badge glass">{c.badge.split(" · ").map((x) => t(x)).join(" · ")}</span>
               <div><div className="t">{t(c.title)}</div>
-                <div className="p num">{earn ? <span className="lp-earn">+€{c.earn}</span> : `€${c.pay}`}</div>
+                <div className="p num">{earn ? <span className="lp-earn">+{money(Number(c.earn) * 100)}</span> : money(Number(c.pay) * 100)}</div>
                 {earn ? <div className="lp-for">{t("for you")}</div> : null}</div></div>))}
         </div>
 

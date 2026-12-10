@@ -13,12 +13,13 @@ import { deal } from "@/server/queries";
 import { access } from "@/server/onboarding";
 import { listFor } from "@/server/participants";
 import { Av, Cover, I, when } from "@/components/ui";
-import { CAT_LABEL, VAULT_LABEL, amountLabel, euros } from "@/domain/rules";
+import { CAT_LABEL, VAULT_LABEL, amountLabel } from "@/domain/rules";
 import Room from "./room";
 import { TIP_DAYS } from "@/server/deals";
 import { blockedEither, iBlocked } from "@/server/blocks";
 import { getT } from "@/i18n/server";
 import { textsIn } from "@/server/translate";
+import { money } from "@/lib/money";
 
 type Search = Promise<{ accepted?: string; from?: string }>;
 
@@ -33,7 +34,7 @@ export default async function DealPage({ params, searchParams }: { params: Promi
   const closed = blocked ? <div className="chat-closed" role="status"><I n="block" c="sm" /><div><b>{t("This chat is closed")}</b><span>{blocked === "me" ? t("You blocked {name}. The deal stays protected: delivery, review and refund work as usual.", { name: other.handle }) : t("New messages are not possible. The deal stays protected: delivery, review and refund work as usual.")}</span></div>{blocked === "me" ? <UnblockButton handle={other.handle} /> : null}</div> : undefined;
   const avatar = <Av a={other.avatar} name={other.handle} size={52} />;
   return (<>
-    {sp.accepted ? <div className="wrap" style={{ paddingBottom: 0 }}><div className="banner ok"><I n="check" /><div className="grow"><b>{t("Payment secured.")}</b><div className="t-sm">{t("{amount} is held by the payment partner until delivery. It shows as BRQ DIGITAL.", { amount: euros(x.d.dealCents + x.d.feeCents + x.d.vatCents) })}</div></div></div></div> : null}
+    {sp.accepted ? <div className="wrap" style={{ paddingBottom: 0 }}><div className="banner ok"><I n="check" /><div className="grow"><b>{t("Payment secured.")}</b><div className="t-sm">{t("{amount} is held by the payment partner until delivery. It shows as BRQ DIGITAL.", { amount: money(x.d.dealCents + x.d.feeCents + x.d.vatCents) })}</div></div></div></div> : null}
     <ChatShell back={sp.from === "inbox" ? "/inbox" : "/deals"} backLabel={sp.from === "inbox" ? t("Inbox") : buyer ? t("Deals") : t("Applications")} eyebrow={t("Deal with {name}", { name: other.handle })} title={L(x.r.title)} avatar={avatar}
       chat={<DealChat dealId={id} meId={u.id} name={other.handle} avatar={<Av a={other.avatar} name={other.handle} size={40} />} house={other.house} status={x.d.status} held={x.d.status === "held"} fromInbox={sp.from === "inbox"} closed={closed} />}
       side={<Suspense fallback={<><SideSkeleton /><SideSkeleton /></>}><DealSide id={id} userId={u.id} meHandle={u.handle} buyer={buyer} blocked={blocked} /></Suspense>} />
@@ -83,14 +84,14 @@ async function DealSide({ id, userId, meHandle, buyer, blocked }: { id: string; 
         </dl>
         <dl className="dsum-dl dsum-money">
           {buyer ? (<>
-            <div><dt>{t("Budget")}</dt><dd className="num">{euros(x.d.dealCents)}</dd></div>
-            <div><dt>{t("Service fee")}</dt><dd className="num">{euros(x.d.feeCents)}</dd></div>
-            {x.d.vatCents ? <div><dt>{t("VAT {rate}%", { rate: x.d.vatRate / 100 })}</dt><dd className="num">{euros(x.d.vatCents)}</dd></div> : null}
-            <div className="tot"><dt>{t("Paid")}</dt><dd className="num">{euros(x.d.dealCents + x.d.feeCents + x.d.vatCents)}</dd></div>
+            <div><dt>{t("Budget")}</dt><dd className="num">{money(x.d.dealCents)}</dd></div>
+            <div><dt>{t("Service fee")}</dt><dd className="num">{money(x.d.feeCents)}</dd></div>
+            {x.d.vatCents ? <div><dt>{t("VAT {rate}%", { rate: x.d.vatRate / 100 })}</dt><dd className="num">{money(x.d.vatCents)}</dd></div> : null}
+            <div className="tot"><dt>{t("Paid")}</dt><dd className="num">{money(x.d.dealCents + x.d.feeCents + x.d.vatCents)}</dd></div>
           </>) : (<>
-            <div><dt>{t("Budget")}</dt><dd className="num">{euros(x.d.dealCents)}</dd></div>
-            <div><dt>{t("Platform fee {rate}%", { rate: 20 })}</dt><dd className="num">−{euros(x.d.dealCents - x.d.creatorCents)}</dd></div>
-            <div className="tot"><dt>{t("You earn")}</dt><dd className="num">{euros(x.d.creatorCents)}</dd></div>
+            <div><dt>{t("Budget")}</dt><dd className="num">{money(x.d.dealCents)}</dd></div>
+            <div><dt>{t("Platform fee {rate}%", { rate: 20 })}</dt><dd className="num">−{money(x.d.dealCents - x.d.creatorCents)}</dd></div>
+            <div className="tot"><dt>{t("You earn")}</dt><dd className="num">{money(x.d.creatorCents)}</dd></div>
           </>)}
         </dl>
       </div>

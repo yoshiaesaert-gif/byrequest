@@ -4,12 +4,13 @@ import type React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useT } from "@/i18n/client";
+import { money, sym } from "@/lib/money";
 
 /* A slim bar at the top of every page: how far your invite link got and what it would already have paid.
    Tapping it opens the invite page. It hides in chats and on the invite page itself, and can be closed for a day. */
 type D = { on: boolean; cents: number; free: number; max: number; verified: number; pending: number; unlocked: boolean; left: number; slots: number; level: number; next: number; ready: number; paidCents: number; code: string | null };
 const KEY = "brq_sharebar";
-const eur = (c: number) => "€" + Math.round(c / 100);
+const eur = (c: number) => money(c);
 
 /* One fetch for the bar and the header button together, refreshed every minute. */
 let cache: { at: number; p: Promise<D | null> } | null = null;
@@ -29,7 +30,7 @@ function useShare() {
 export function InviteButton({ compact, label }: { compact?: boolean; label: string }) {
   const d = useShare();
   const pct = d?.on ? Math.min(100, Math.round((d.verified / (d.unlocked ? d.max : d.free)) * 100)) : 0;
-  const prog = d?.on ? <span className="ipg"><b className="num">{d.unlocked ? "€" + Math.round(d.cents / 100) : `${d.verified}/${d.free}`}</b><span className="ipg-t"><i style={{ width: `${pct}%` }} /></span></span> : null;
+  const prog = d?.on ? <span className="ipg"><b className="num">{d.unlocked ? money(d.cents) : `${d.verified}/${d.free}`}</b><span className="ipg-t"><i style={{ width: `${pct}%` }} /></span></span> : null;
   return <Link href="/invite" className={compact ? "icon-btn invite-ic" + (prog ? " has-p" : "") : "invite-pill" + (prog ? " has-p" : "")} aria-label={label}>
     <svg className={"ico" + (compact ? "" : " sm")} aria-hidden="true"><use href="#i-gift" /></svg>{prog}</Link>;
 }
@@ -60,7 +61,7 @@ export default function ShareBar({ handle }: { handle: string }) {
             : t("{left} verified members to go. From number {start} on, each one pays {amount}", { left: d.left, start: d.free + 1, amount: eur(d.cents) })}</span></div>
         <div className="sbar-track" role="progressbar" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={have}>
           <i style={{ "--w": `${pct}%`, width: "var(--w)" } as React.CSSProperties} />
-          {steps.map((x) => <span key={x} className={"sbar-dot" + (have >= x ? " on" : "") + (x > d.free ? " paid" : "")} style={{ left: `${(x / goal) * 100}%` }}><em>{x > d.free ? "€" : x}</em></span>)}
+          {steps.map((x) => <span key={x} className={"sbar-dot" + (have >= x ? " on" : "") + (x > d.free ? " paid" : "")} style={{ left: `${(x / goal) * 100}%` }}><em>{x > d.free ? sym() : x}</em></span>)}
         </div>
         <div className="sbar-sub"><b className="num">{have}</b> {t("verified members")}{d.pending ? <> · {t("{n} still need their ID check", { n: d.pending })}</> : null}</div>
       </div>

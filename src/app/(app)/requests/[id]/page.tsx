@@ -7,7 +7,7 @@ import { requireUser } from "@/server/auth";
 import { request } from "@/server/queries";
 import { access } from "@/server/onboarding";
 import { Av, BigNum, BuyerLine, Chips, Cover, I, leftLabel } from "@/components/ui";
-import { CAT_LABEL, VAULT_LABEL, euros, split } from "@/domain/rules";
+import { CAT_LABEL, VAULT_LABEL, split } from "@/domain/rules";
 import OfferForm from "./offer-form";
 import { profileMissing } from "@/domain/looks-detail";
 import { BlockButton } from "@/components/block-button";
@@ -16,6 +16,7 @@ import { RemoveRequest } from "../../admin/parts";
 import { getT } from "@/i18n/server";
 import { localize } from "@/server/translate";
 import { LANG_NAME, isLocale } from "@/i18n/config";
+import { money } from "@/lib/money";
 
 const CAT_ICON: Record<string, string> = { video: "video", photos: "image", voice: "mic", custom: "spark", worn: "shirt" };
 export default async function RequestPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ orig?: string }> }) {
@@ -81,14 +82,14 @@ export default async function RequestPage({ params, searchParams }: { params: Pr
             <div><dt>{t("Vault at least")}</dt><dd>{t(VAULT_LABEL[r.minVault])}</dd></div>
           </dl>
           <div className="safe-row"><Link href={`/report?type=request&ref=${r.id}`} className="report-link"><I n="alert" c="sm" />{t("Report this request")}</Link>{u.isCreator && r.buyerId !== u.id ? <BlockButton handle={t("this buyer")} requestId={r.id} label={t("Block this buyer")} after="/for-you" /> : null}</div>
-          <p className="rd-how">{t("You make an offer and the buyer picks one creator. The payment is secured before you start, and {amount} is released to you after review and the 24 hour window.", { amount: euros(m.creatorCents) })}</p>
+          <p className="rd-how">{t("You make an offer and the buyer picks one creator. The payment is secured before you start, and {amount} is released to you after review and the 24 hour window.", { amount: money(m.creatorCents) })}</p>
         </div>
       </div>
       <aside className="sticky" id="offer">
         <div className="card checkout">
-          <dl className="earnsplit"><div><dt>{t("Budget")}</dt><dd className="num">{euros(m.dealCents)}</dd></div>
-            <div><dt>{t("Platform fee {rate}%", { rate: repeat ? 15 : 20 })}</dt><dd className="num">−{euros(m.dealCents - m.creatorCents)}</dd></div>
-            <div className="tot"><dt>{t("You receive")}</dt><dd className="num">{euros(m.creatorCents)}</dd></div></dl>
+          <dl className="earnsplit"><div><dt>{t("Budget")}</dt><dd className="num">{money(m.dealCents)}</dd></div>
+            <div><dt>{t("Platform fee {rate}%", { rate: repeat ? 15 : 20 })}</dt><dd className="num">−{money(m.dealCents - m.creatorCents)}</dd></div>
+            <div className="tot"><dt>{t("You receive")}</dt><dd className="num">{money(m.creatorCents)}</dd></div></dl>
           {!open ? <p className="t-sm muted">{t("This request is closed.")}</p>
             : !u.isCreator ? (<>
               <b className="t-h3">{t("Want to make this?")}</b>

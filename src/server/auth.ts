@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { and, eq, gt } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { CUR_COOKIE, parseCur, resolveCur, setRequestCur } from "@/lib/money";
 
 const COOKIE = "brq_s";
 const DAYS = 30;
@@ -83,11 +84,15 @@ export async function endSession() {
 }
 
 export async function currentUser() {
-  const t = (await cookies()).get(COOKIE)?.value;
+  const jar = await cookies();
+  const t = jar.get(COOKIE)?.value;
+  // Prices in the visitor's currency: from their account, or from this browser when signed out.
+  setRequestCur(parseCur(jar.get(CUR_COOKIE)?.value));
   if (!t) return null;
   const s = await db.query.sessions.findFirst({ where: and(eq(schema.sessions.tokenHash, sha(t)), gt(schema.sessions.expiresAt, new Date())) });
   if (!s) return null;
   const u = await db.query.users.findFirst({ where: eq(schema.users.id, s.userId) });
+  if (u) setRequestCur(resolveCur(u.country, jar.get(CUR_COOKIE)?.value));
   return u && !u.bannedAt ? u : null;
 }
 

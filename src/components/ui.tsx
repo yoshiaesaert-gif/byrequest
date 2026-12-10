@@ -1,8 +1,9 @@
 import { LOOKS as ALL_LOOKS } from "@/domain/looks";
 import Link from "next/link";
-import { CAT_LABEL, euros, CREATOR_SHARE, type Category } from "@/domain/rules";
+import { CAT_LABEL, CREATOR_SHARE, type Category } from "@/domain/rules";
 
 import { currentTz, DEFAULT_TZ } from "@/lib/tz";
+import { money } from "@/lib/money";
 export function I({ n, c }: { n: string; c?: "sm" | "lg" }) {
   return <svg className={"ico " + (c ?? "")} aria-hidden="true"><use href={`#i-${n}`} /></svg>;
 }
@@ -73,7 +74,7 @@ export function Chips({ r, t = same }: { r: CardReq; t?: Tr }) {
 export function BigNum({ r, t = same }: { r: CardReq; t?: Tr }) { return <div className="bn num">{r.amount}<small>{t(UNIT[r.category])}</small></div>; }
 export function Earn({ cents, t = same, budget }: { cents: number; t?: Tr; budget?: boolean }) {
   // Everyone sees the budget the buyer set; creators also see what they receive after the platform fee.
-  return <div className="pr"><span className="lbl">{t("Budget")}</span><b className="num">{euros(cents)}</b>{budget ? null : <small className="pr-net">{t("You get {amount}", { amount: euros(Math.round(cents * CREATOR_SHARE)) })}</small>}</div>;
+  return <div className="pr"><span className="lbl">{t("Budget")}</span><b className="num">{money(cents)}</b>{budget ? null : <small className="pr-net">{t("You get {amount}", { amount: money(Math.round(cents * CREATOR_SHARE)) })}</small>}</div>;
 }
 export const who = (w: string, t: Tr = same) => t(w);
 

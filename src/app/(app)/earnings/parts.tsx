@@ -2,11 +2,12 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
+import { money, sym, toLocal } from "@/lib/money";
 
 type Pt = { k: string; deals: number; tips: number; invites: number; total: number };
 type Line = { id: string; at: string; kind: "deal" | "tip" | "invite"; title: string; category: string | null; buyer: string | null; dealCents: number; feeCents: number; cents: number; dealId: string | null };
-const eur = (c: number) => "€" + (c / 100).toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const short = (c: number) => (c >= 100000 ? "€" + (c / 100000).toFixed(c >= 1000000 ? 0 : 1) + "k" : "€" + Math.round(c / 100));
+const eur = (c: number) => (sym() === "$" ? money(c) : "€" + (c / 100).toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const short = (c: number) => { const u = toLocal(c / 100); return u >= 1000 ? sym() + (u / 1000).toFixed(u >= 10000 ? 0 : 1) + "k" : sym() + Math.round(u); };
 
 function label(k: string, unit: string, long = false) {
   if (unit === "month") { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString("en-GB", long ? { month: "long", year: "numeric" } : { month: "short" }); }

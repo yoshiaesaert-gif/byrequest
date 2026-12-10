@@ -3,10 +3,11 @@ import { getT } from "@/i18n/server";
 import { requireCreator } from "@/server/auth";
 import { access } from "@/server/onboarding";
 import { earnings, isPeriod, PERIODS, eur } from "@/server/earnings";
-import { euros } from "@/domain/rules";
+
 import { EarnChart, Ledger, ExportMenu } from "./parts";
 import { ReviewAsk } from "./review";
 import { canReview, myReview } from "@/server/creatorreviews";
+import { money } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
 
@@ -39,9 +40,9 @@ export default async function Earnings({ searchParams }: { searchParams: Promise
     <section className="ea-hero">
       <div className="ea-main"><span>{t("Earned")} · {label}</span><b className="num">{eur(e.total)}</b>{p !== "all" ? <Delta a={e.total} b={e.prevTotal} t={t} /> : null}</div>
       <div className="ea-side">
-        <div><span>{t("On its way")}</span><b className="num">{euros(e.pending)}</b><small>{t("{n} deals in progress", { n: e.pendingRows.length })}</small></div>
-        <div><span>{t("This month")}</span><b className="num">{euros(e.thisMonth)}</b><small>{t("since the 1st")}</small></div>
-        {p === "all" ? <div><span>{t("Best {unit}", { unit: t(e.series.unit) })}</span><b className="num">{euros(e.best.total)}</b><small>{e.best.k || "–"}</small></div> : <div><span>{t("All time")}</span><b className="num">{euros(e.lifetime)}</b><small>{t("since you started")}</small></div>}
+        <div><span>{t("On its way")}</span><b className="num">{money(e.pending)}</b><small>{t("{n} deals in progress", { n: e.pendingRows.length })}</small></div>
+        <div><span>{t("This month")}</span><b className="num">{money(e.thisMonth)}</b><small>{t("since the 1st")}</small></div>
+        {p === "all" ? <div><span>{t("Best {unit}", { unit: t(e.series.unit) })}</span><b className="num">{money(e.best.total)}</b><small>{e.best.k || "–"}</small></div> : <div><span>{t("All time")}</span><b className="num">{money(e.lifetime)}</b><small>{t("since you started")}</small></div>}
       </div>
       {e.onHold ? <Link href="/onboarding" className="ea-hold">{t("{amount} is waiting for your payout setup. Finish it to receive it.", { amount: eur(e.onHold) })}<span>→</span></Link> : !a.caps.receivePayouts ? <Link href="/onboarding" className="ea-hold">{t("Set up payouts to receive your earnings.")}<span>→</span></Link> : null}
     </section>
@@ -50,8 +51,8 @@ export default async function Earnings({ searchParams }: { searchParams: Promise
 
     <div className="ea-kpis">
       <div className="ea-k"><span>{t("Deals completed")}</span><b className="num">{e.dealCount}</b>{p !== "all" ? <Delta a={e.dealCount} b={e.prevDealCount} t={t} /> : <small>{t("since you started")}</small>}</div>
-      <div className="ea-k"><span>{t("Average per deal")}</span><b className="num">{euros(e.avgDeal)}</b><small>{t("Biggest: {amount}", { amount: euros(e.biggest) })}</small></div>
-      <div className="ea-k"><span>{t("Tips received")}</span><b className="num">{euros(e.tips)}</b><small>{t("{n} tips", { n: e.tipCount })}</small></div>
+      <div className="ea-k"><span>{t("Average per deal")}</span><b className="num">{money(e.avgDeal)}</b><small>{t("Biggest: {amount}", { amount: money(e.biggest) })}</small></div>
+      <div className="ea-k"><span>{t("Tips received")}</span><b className="num">{money(e.tips)}</b><small>{t("{n} tips", { n: e.tipCount })}</small></div>
       <div className="ea-k"><span>{t("Returning buyers")}</span><b className="num">{e.repeatBuyers}<em>/{e.buyers}</em></b><small>{t("bought from you more than once")}</small></div>
       <div className="ea-k"><span>{t("Your rating")}</span><b className="num">{e.rating.n ? e.rating.avg.toFixed(1) : "–"}<em> ★</em></b><small>{t("{n} ratings", { n: e.rating.n })}</small></div>
       <div className="ea-k"><span>{t("Delivered on time")}</span><b className="num">{e.onTime === null ? "–" : `${Math.round(e.onTime * 100)}%`}</b><small>{t("all your deliveries")}</small></div>

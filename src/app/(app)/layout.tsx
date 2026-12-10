@@ -23,6 +23,8 @@ import { UploadDock } from "@/components/uploads";
 import InstallApp from "@/components/install";
 import { KeySync } from "@/components/keysync";
 import { getT } from "@/i18n/server";
+import CurSync from "@/components/cursync";
+import { curCookie, resolveCur } from "@/lib/money";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const u = await requireUser();
@@ -42,7 +44,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     : [["/", "home", t("Home")], ["/for-you", "foryou", t("For you")], ["/deals", "deals", t("Applications")], ["/studio", "spark", t("Studio")], ["/earnings", "wallet", t("Earnings")]];
   const inboxBtn = <Link href="/inbox" className="icon-btn" aria-label={`Inbox${n ? `, ${n} new` : ""}`}><I n="inbox" />{n ? <span className="dot">{n > 9 ? "9+" : n}</span> : null}</Link>;
   return (
-    <div className="app" data-frost={u.prefs.frost ? "on" : "off"}>
+    <div className="app" data-frost={u.prefs.frost ? "on" : "off"}><CurSync want={curCookie(resolveCur(u.country, (await cookies()).get("brq_cur")?.value))} />
       <header className="topnav"><div className="topnav-in">
         <Link href="/" className="wordmark" aria-label="ByRequest home"><img className="lg-g" src="/logo.png" alt="byrequest" /><img className="lg-w" src="/logo_white.png" alt="" /></Link>
         <nav className="mainnav" aria-label="Main"><NavLinks items={nav} /></nav>

@@ -20,4 +20,10 @@ export async function register() {
     if (sweeping) return; sweeping = true;
     try { await shareSweep(); } catch (e) { console.error("share sweep", e instanceof Error ? e.message : e); } finally { sweeping = false; }
   }, 5 * 60_000);   // every 5 minutes is plenty for bonuses and levels
+  // Dollar prices for people in the United States: the ECB rate, once at start and then every 6 hours.
+  const { setUsdRate } = await import("./lib/money");
+  const rate = () => fetch("https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD", { signal: AbortSignal.timeout(10_000) })
+    .then((r) => r.json()).then((j: { rates?: { USD?: number } }) => { if (j.rates?.USD) setUsdRate(j.rates.USD); })
+    .catch((e) => console.error("usd rate", e instanceof Error ? e.message : e));
+  void rate(); setInterval(rate, 6 * 3600_000);
 }

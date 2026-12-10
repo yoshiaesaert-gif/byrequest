@@ -5,6 +5,7 @@ import { useLocale, useT } from "@/i18n/client";
 import { myKeys, seal, open } from "./e2e";
 import { Ticks } from "./ui";
 import { toast } from "./chrome";
+import { localizeText } from "@/lib/money";
 
 /* The one chat window of ByRequest: deals, applications, the back office and messages from the team.
    It opens at once with a skeleton and fills a moment later; new messages, read ticks and "typing…"
@@ -205,7 +206,7 @@ export default function ChatPane(p: Props) {
   const rows: React.ReactNode[] = [];
   shown.forEach((m, i) => {
     if (client && (i === 0 || day(shown[i - 1].at) !== day(m.at))) rows.push(<div key={"d" + m.id} className="cx-day"><span>{dayLabel(m.at)}</span></div>);
-    if (m.kind === "system") { rows.push(<p key={m.id} className="cx-sys">{t(m.text ?? m.body)}{m.id.startsWith("ev:") && client ? <time> · {new Date(m.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time> : null}</p>); return; }
+    if (m.kind === "system") { rows.push(<p key={m.id} className="cx-sys">{localizeText(t(m.text ?? m.body))}{m.id.startsWith("ev:") && client ? <time> · {new Date(m.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time> : null}</p>); return; }
     const prev = shown[i - 1], next = shown[i + 1];
     const first = !prev || prev.kind === "system" || prev.mine !== m.mine || day(prev.at) !== day(m.at) || new Date(m.at).getTime() - new Date(prev.at).getTime() > 5 * 60_000;
     const last = !next || next.kind === "system" || next.mine !== m.mine || day(next.at) !== day(m.at) || new Date(next.at).getTime() - new Date(m.at).getTime() > 5 * 60_000;

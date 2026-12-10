@@ -7,9 +7,10 @@ import { getT } from "@/i18n/server";
 import { request } from "@/server/queries";
 import { Av } from "@/components/ui";
 import { ChatShell, SideCard } from "@/components/chat-shell";
-import { euros } from "@/domain/rules";
+
 import { albumEvents } from "@/server/albums";
 import OfferChat from "../offers/[offerId]/chat";
+import { money } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ export default async function TalkPage({ params, searchParams }: { params: Promi
       {asked ? <SideCard tone="violet" title={t("Preview asked")}><p className="t-sm" style={{ margin: 0 }}>{t("{name} asked for a preview: share photos", { name })}</p><div className="sh-btns"><Link href="/studio#previews" className="btn btn-primary">{t("Share photos")}</Link></div></SideCard> : null}
       <SideCard title={t("Your application")}>
         <div className="sh-person"><span className="cx-av"><Av a={r.buyerAvatar} name={name} size={48} /></span><div><b>{name}</b><span>{t("Buyer")}</span></div></div>
-        <p className="t-sm" style={{ margin: 0 }}>{t("Budget")}: <b>{euros(r.dealCents)}</b> · {t("Status")}: {t(mine.status === "pending" ? "Waiting" : mine.status === "accepted" ? "Chosen" : "Not chosen")}</p>
+        <p className="t-sm" style={{ margin: 0 }}>{t("Budget")}: <b>{money(r.dealCents)}</b> · {t("Status")}: {t(mine.status === "pending" ? "Waiting" : mine.status === "accepted" ? "Chosen" : "Not chosen")}</p>
         <div className="sh-btns"><Link href={`/requests/${id}`} className="btn btn-secondary">{t("View request")}</Link></div>
       </SideCard>
       <SideCard><div className="sh-links"><Link href={`/report?type=profile&ref=${encodeURIComponent(name)}`}>{t("Report")}</Link></div></SideCard>
